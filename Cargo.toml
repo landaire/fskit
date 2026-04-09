@@ -7,6 +7,7 @@ repository = "https://github.com/landaire/fskit"
 documentation = "https://docs.rs/fskit"
 authors = ["Lander Brandt"]
 readme = "README.md"
+description = "Abstractions for building read-only sans-io abstractions VFS"
 
 
 [features]
