@@ -161,10 +161,10 @@ impl<F> VfsTreeBuilder<F> {
 
             let parent = self.entries.entry(parent_path).or_insert_with(empty_dir);
 
-            if let VfsEntry::Directory { children, .. } = parent {
-                if !children.contains(&child_name.to_string()) {
-                    children.push(child_name.to_string());
-                }
+            if let VfsEntry::Directory { children, .. } = parent
+                && !children.contains(&child_name.to_string())
+            {
+                children.push(child_name.to_string());
             }
 
             if depth < parts.len() - 1 {
@@ -184,10 +184,10 @@ impl<F> VfsTreeBuilder<F> {
         let path = path.strip_prefix('/').unwrap_or(&path).to_string();
 
         if path.is_empty() {
-            if let Some(m) = meta {
-                if let Some(VfsEntry::Directory { meta: slot, .. }) = self.entries.get_mut("") {
-                    *slot = Some(m);
-                }
+            if let Some(m) = meta
+                && let Some(VfsEntry::Directory { meta: slot, .. }) = self.entries.get_mut("")
+            {
+                *slot = Some(m);
             }
             return self;
         }
@@ -203,10 +203,10 @@ impl<F> VfsTreeBuilder<F> {
 
             let parent = self.entries.entry(parent_path).or_insert_with(empty_dir);
 
-            if let VfsEntry::Directory { children, .. } = parent {
-                if !children.contains(&child_name.to_string()) {
-                    children.push(child_name.to_string());
-                }
+            if let VfsEntry::Directory { children, .. } = parent
+                && !children.contains(&child_name.to_string())
+            {
+                children.push(child_name.to_string());
             }
 
             let dir_path = parts[..=depth].join("/");
@@ -239,7 +239,9 @@ impl<F> VfsTreeBuilder<F> {
     }
 
     pub fn build(self) -> VfsTree<F> {
-        VfsTree { entries: self.entries }
+        VfsTree {
+            entries: self.entries,
+        }
     }
 }
 
@@ -284,7 +286,10 @@ mod tests {
         assert!(tree.lookup("a/b/d.txt").unwrap().is_file());
         assert!(tree.lookup("a/e.txt").unwrap().is_file());
 
-        assert_eq!(tree.lookup("a/b/c.txt").unwrap().as_file().unwrap().size, 100);
+        assert_eq!(
+            tree.lookup("a/b/c.txt").unwrap().as_file().unwrap().size,
+            100
+        );
 
         let root_children = tree.read_dir("").unwrap();
         assert_eq!(root_children, &["a"]);
@@ -323,9 +328,7 @@ mod tests {
 
     #[test]
     fn explicit_empty_dir() {
-        let tree: VfsTree<TestMeta> = VfsTree::builder()
-            .insert_dir("empty/dir", None)
-            .build();
+        let tree: VfsTree<TestMeta> = VfsTree::builder().insert_dir("empty/dir", None).build();
 
         assert!(tree.exists("empty"));
         assert!(tree.exists("empty/dir"));
@@ -445,8 +448,18 @@ mod vfs_tests {
         use std::io::Read;
 
         let tree = VfsTree::builder()
-            .insert("docs/readme.txt", FileMeta { data: b"hello world".to_vec() })
-            .insert("docs/license.txt", FileMeta { data: b"MIT".to_vec() })
+            .insert(
+                "docs/readme.txt",
+                FileMeta {
+                    data: b"hello world".to_vec(),
+                },
+            )
+            .insert(
+                "docs/license.txt",
+                FileMeta {
+                    data: b"MIT".to_vec(),
+                },
+            )
             .build();
 
         let fs = ReadOnlyVfs::new(tree, InMemoryOpener);
@@ -497,8 +510,20 @@ mod vfs_tests {
         let file_mtime = system_time_from_unix(1_700_000_000);
         let dir_mtime = system_time_from_unix(1_600_000_000);
         let tree = VfsTree::builder()
-            .insert("dir/file.txt", TimedMeta { size: 42, mtime: Some(file_mtime) })
-            .insert_dir("dir", Some(TimedMeta { size: 0, mtime: Some(dir_mtime) }))
+            .insert(
+                "dir/file.txt",
+                TimedMeta {
+                    size: 42,
+                    mtime: Some(file_mtime),
+                },
+            )
+            .insert_dir(
+                "dir",
+                Some(TimedMeta {
+                    size: 0,
+                    mtime: Some(dir_mtime),
+                }),
+            )
             .build();
 
         let meta = tree.vfs_metadata("dir/file.txt").unwrap();

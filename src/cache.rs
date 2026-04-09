@@ -198,11 +198,7 @@ impl<T: Debug, Ctx: Clone + Eq + Hash> Debug for CachingAsyncReader<T, Ctx> {
 }
 
 impl<T: crate::AsyncReadAt<Ctx>, Ctx: Clone + Eq + Hash + Send + Sync> CachingAsyncReader<T, Ctx> {
-    pub async fn read_at_with(
-        &self,
-        ctx: &Ctx,
-        range: Range<u64>,
-    ) -> std::io::Result<CachedData> {
+    pub async fn read_at_with(&self, ctx: &Ctx, range: Range<u64>) -> std::io::Result<CachedData> {
         let key = (ctx.clone(), range.clone());
 
         {
@@ -229,7 +225,8 @@ impl<T: crate::AsyncReadAt> CachingAsyncReader<T> {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use std::sync::atomic::{AtomicUsize, Ordering};
+    use std::sync::atomic::AtomicUsize;
+    use std::sync::atomic::Ordering;
 
     struct CountingSource {
         data: Vec<u8>,

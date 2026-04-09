@@ -1,9 +1,13 @@
 use std::fmt::Debug;
 
+use vfs::FileSystem;
+use vfs::VfsError;
+use vfs::VfsMetadata;
 use vfs::error::VfsErrorKind;
-use vfs::{FileSystem, VfsError, VfsMetadata};
 
-use crate::{Metadata, VfsEntry, VfsTree};
+use crate::Metadata;
+use crate::VfsEntry;
+use crate::VfsTree;
 
 /// Implement this to tell [`ReadOnlyVfs`] how to open a file given its metadata.
 pub trait FileOpener<F>: Debug + Send + Sync + 'static {
@@ -13,7 +17,8 @@ pub trait FileOpener<F>: Debug + Send + Sync + 'static {
 /// Implement this with a closure/fn for simple cases.
 impl<F, Func> FileOpener<F> for Func
 where
-    Func: Fn(&F) -> vfs::VfsResult<Box<dyn vfs::SeekAndRead + Send>> + Debug + Send + Sync + 'static,
+    Func:
+        Fn(&F) -> vfs::VfsResult<Box<dyn vfs::SeekAndRead + Send>> + Debug + Send + Sync + 'static,
 {
     fn open(&self, meta: &F) -> vfs::VfsResult<Box<dyn vfs::SeekAndRead + Send>> {
         (self)(meta)
@@ -44,7 +49,9 @@ impl<F, O> ReadOnlyVfs<F, O> {
     }
 }
 
-impl<F: Metadata + Debug + Send + Sync + 'static, O: FileOpener<F>> FileSystem for ReadOnlyVfs<F, O> {
+impl<F: Metadata + Debug + Send + Sync + 'static, O: FileOpener<F>> FileSystem
+    for ReadOnlyVfs<F, O>
+{
     fn read_dir(&self, path: &str) -> vfs::VfsResult<Box<dyn Iterator<Item = String> + Send>> {
         self.tree.vfs_read_dir(path)
     }
@@ -74,7 +81,10 @@ impl<F> VfsTree<F> {
             .ok_or_else(|| VfsError::from(VfsErrorKind::FileNotFound))
     }
 
-    pub fn vfs_read_dir(&self, path: &str) -> vfs::VfsResult<Box<dyn Iterator<Item = String> + Send>> {
+    pub fn vfs_read_dir(
+        &self,
+        path: &str,
+    ) -> vfs::VfsResult<Box<dyn Iterator<Item = String> + Send>> {
         let entry = self.vfs_lookup(path)?;
         match entry {
             VfsEntry::Directory { children, .. } => Ok(Box::new(children.clone().into_iter())),
@@ -295,11 +305,7 @@ macro_rules! read_only_fs_stubs {
             Err(vfs::error::VfsErrorKind::NotSupported.into())
         }
 
-        fn set_access_time(
-            &self,
-            _path: &str,
-            _time: std::time::SystemTime,
-        ) -> vfs::VfsResult<()> {
+        fn set_access_time(&self, _path: &str, _time: std::time::SystemTime) -> vfs::VfsResult<()> {
             Err(vfs::error::VfsErrorKind::NotSupported.into())
         }
 
@@ -316,4 +322,3 @@ macro_rules! read_only_fs_stubs {
         }
     };
 }
-

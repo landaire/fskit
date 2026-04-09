@@ -51,7 +51,11 @@ pub trait ReadAt<Ctx = ()> {
 
 /// Async counterpart of [`ReadAt`].
 pub trait AsyncReadAt<Ctx = ()>: Send + Sync {
-    fn read_at(&self, ctx: &Ctx, range: Range<u64>) -> impl std::future::Future<Output = std::io::Result<impl AsRef<[u8]>>> + Send;
+    fn read_at(
+        &self,
+        ctx: &Ctx,
+        range: Range<u64>,
+    ) -> impl std::future::Future<Output = std::io::Result<impl AsRef<[u8]>>> + Send;
 }
 
 impl<T: ReadAt<Ctx> + Send + Sync, Ctx: Send + Sync> AsyncReadAt<Ctx> for T {
