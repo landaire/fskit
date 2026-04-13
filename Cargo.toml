@@ -1,6 +1,6 @@
 [package]
 name = "fskit"
-version = "0.1.0"
+version = "0.2.0"
 edition = "2024"
 license = "MIT"
 repository = "https://github.com/landaire/fskit"
@@ -13,12 +13,11 @@ description = "Abstractions for building read-only sans-io abstractions VFS"
 [features]
 default = []
 vfs = ["dep:vfs"]
-async-vfs = ["vfs", "vfs/async-vfs", "dep:async-std", "dep:async-trait", "dep:futures"]
+async-vfs = ["vfs", "vfs/async-vfs", "dep:async-trait", "dep:futures"]
 jiff = ["dep:jiff"]
 
 [dependencies]
-vfs = { version = "0.12", optional = true }
-async-std = { version = "1", optional = true }
+vfs = { version = "0.13", optional = true }
 async-trait = { version = "0.1", optional = true }
 futures = { version = "0.3", optional = true }
 jiff = { version = "0.2", optional = true }

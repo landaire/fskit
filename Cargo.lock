@@ -251,9 +251,8 @@ dependencies = [
 
 [[package]]
 name = "fskit"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
- "async-std",
  "async-trait",
  "futures",
  "jiff",
@@ -668,9 +667,9 @@ checksum = "7ba6f5989077681266825251a52748b8c1d8a4ad098cc37e440103d0ea717fc0"
 
 [[package]]
 name = "vfs"
-version = "0.12.2"
+version = "0.13.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "9e723b9e1c02a3cf9f9d0de6a4ddb8cdc1df859078902fe0ae0589d615711ae6"
+checksum = "69d33cbe2ac48f2a446f04c33aef4906078ffd224888df5ae60b7ed401ded771"
 dependencies = [
  "async-recursion",
  "async-std",

@@ -49,6 +49,7 @@ impl<F> VfsEntry<F> {
 /// [`VfsTree`] can produce `VfsMetadata` automatically.
 ///
 /// Only `len` is required; timestamp methods default to `None`.
+#[allow(clippy::len_without_is_empty)]
 pub trait Metadata {
     fn len(&self) -> u64;
 

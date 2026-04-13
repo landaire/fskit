@@ -193,14 +193,14 @@ const _: () = {
         async fn create_file(
             &self,
             _path: &str,
-        ) -> vfs::VfsResult<Box<dyn async_std::io::Write + Send + Unpin>> {
+        ) -> vfs::VfsResult<Box<dyn futures::io::AsyncWrite + Send + Unpin>> {
             Err(vfs::error::VfsErrorKind::NotSupported.into())
         }
 
         async fn append_file(
             &self,
             _path: &str,
-        ) -> vfs::VfsResult<Box<dyn async_std::io::Write + Send + Unpin>> {
+        ) -> vfs::VfsResult<Box<dyn futures::io::AsyncWrite + Send + Unpin>> {
             Err(vfs::error::VfsErrorKind::NotSupported.into())
         }
 
